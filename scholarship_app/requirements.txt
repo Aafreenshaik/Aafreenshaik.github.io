@@ -1,0 +1,10 @@
+Flask
+Flask-Login
+SQLAlchemy
+python-dotenv
+pdf2image
+pytesseract
+Pillow
+langchain-google-genai
+APScheduler
+Werkzeug
