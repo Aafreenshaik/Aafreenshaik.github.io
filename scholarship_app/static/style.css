@@ -1,0 +1,5 @@
+body { background-color: #f8f9fa; }
+.navbar-brand { font-weight: 700; }
+.card { border-radius: 0.5rem; }
+.reminder-banner { background: #ff4757; color: #fff; font-weight: 600; }
+.list-group-item .badge { min-width: 90px; text-align: center; }

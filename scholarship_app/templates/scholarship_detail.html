@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ scholarship.title }} - Scholarship App{% endblock %}
+{% block content %}
+<div class="row">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body">
+        <h3 class="card-title">{{ scholarship.title }}</h3>
+        <p class="card-text">{{ scholarship.description }}</p>
+        <ul class="list-unstyled">
+          <li><strong>Eligibility:</strong> {{ scholarship.eligibility }}</li>
+          <li><strong>Minimum Percentage:</strong> {{ scholarship.min_percent }}%</li>
+          <li><strong>Gender Restriction:</strong> {{ scholarship.gender_restriction or 'Any' }}</li>
+          <li><strong>Benefit:</strong> {{ scholarship.benefit }}</li>
+          <li><strong>Deadline:</strong> {{ scholarship.deadline|datefmt }}</li>
+        </ul>
+
+        {% if applied %}
+          <div class="alert alert-secondary">You have already applied to this scholarship.</div>
+        {% else %}
+          {% if eligible %}
+            <form action="{{ url_for('apply_scholarship', scholarship_id=scholarship.id) }}" method="post">
+              <button class="btn btn-success">Apply Now</button>
+            </form>
+          {% else %}
+            <div class="alert alert-warning">You are not eligible yet. Ensure both documents are verified and marks are entered.</div>
+          {% endif %}
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

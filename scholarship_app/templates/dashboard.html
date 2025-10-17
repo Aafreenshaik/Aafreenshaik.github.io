@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard - Scholarship App{% endblock %}
+{% block content %}
+<div class="row g-4">
+  <div class="col-12">
+    {% if student.verified %}
+      <div class="alert alert-success">Your documents are verified.</div>
+    {% else %}
+      <div class="alert alert-warning">Your documents are not fully verified yet.</div>
+    {% endif %}
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Upload Certificates</div>
+      <div class="card-body">
+        <form action="{{ url_for('upload_document', doc_type='tenth') }}" method="post" enctype="multipart/form-data" class="mb-3">
+          <div class="mb-2 fw-bold">10th Certificate</div>
+          <input type="file" name="file" class="form-control mb-2" accept=".png,.jpg,.jpeg,.tiff,.tif,.pdf" required />
+          <button class="btn btn-outline-primary btn-sm" type="submit">Upload 10th</button>
+          {% if student.tenth_verified %}
+            <span class="badge bg-success ms-2">Verified</span>
+          {% endif %}
+        </form>
+
+        <form action="{{ url_for('upload_document', doc_type='inter') }}" method="post" enctype="multipart/form-data">
+          <div class="mb-2 fw-bold">Intermediate Certificate</div>
+          <input type="file" name="file" class="form-control mb-2" accept=".png,.jpg,.jpeg,.tiff,.tif,.pdf" required />
+          <button class="btn btn-outline-primary btn-sm" type="submit">Upload Intermediate</button>
+          {% if student.inter_verified %}
+            <span class="badge bg-success ms-2">Verified</span>
+          {% endif %}
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-6">
+    <div class="card h-100">
+      <div class="card-header">Marks Percentage</div>
+      <div class="card-body">
+        {% if student.verified %}
+          <form method="post" action="{{ url_for('update_marks') }}" class="row g-2 align-items-center">
+            <div class="col-8">
+              <input type="number" step="0.01" min="0" max="100" name="marks_percentage" value="{{ student.marks_percentage or '' }}" class="form-control" placeholder="Enter marks % (0-100)" required />
+            </div>
+            <div class="col-4">
+              <button class="btn btn-success w-100">Save</button>
+            </div>
+          </form>
+        {% else %}
+          <p class="text-muted">Verify both certificates to enter marks.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">Eligible Scholarships</div>
+      <div class="card-body">
+        {% if eligible_scholarships %}
+          <div class="list-group">
+            {% for s in eligible_scholarships %}
+            <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center" href="{{ url_for('scholarship_detail', scholarship_id=s.id) }}">
+              <div>
+                <div class="fw-bold">{{ s.title }}</div>
+                <small>Deadline: {{ s.deadline|datefmt }}</small>
+              </div>
+              <span class="badge bg-primary">Min {{ s.min_percent }}%</span>
+            </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="text-muted">No eligible scholarships yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">Applications</div>
+      <div class="card-body">
+        {% if applications %}
+          <ul class="list-group">
+            {% for a in applications %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <div>
+                <div class="fw-bold">{{ a.scholarship.title }}</div>
+                <small>Applied on {{ a.applied_on.strftime('%d %b %Y %H:%M') }}</small>
+              </div>
+              <span class="badge bg-secondary">{{ a.status }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="text-muted">You haven't applied yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  {% if reminders %}
+  <div class="col-12">
+    <div class="reminder-banner p-3 rounded">
+      <strong>Reminder:</strong>
+      {% for r in reminders %}
+        {% set s = (all_scholarships | selectattr('id', 'equalto', r.scholarship_id) | list | first) %}
+        {% if s %}
+          <div>You are eligible but haven’t applied yet. Deadline: {{ s.deadline|datefmt }} — <a href="{{ url_for('scholarship_detail', scholarship_id=s.id) }}" class="text-white text-decoration-underline">Apply now</a></div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
